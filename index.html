@@ -14,6 +14,7 @@
       --accent-2: #22c55e;
       --gold: #f59e0b;
       --danger: #ef4444;
+      --purple: #a855f7;
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
       --border: rgba(148, 163, 184, 0.16);
@@ -152,6 +153,15 @@
       align-items: center;
     }
 
+    .mode-card.hardcore {
+      grid-column: span 2;
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.18), rgba(239, 68, 68, 0.14));
+      border-color: rgba(168, 85, 247, 0.45);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
     .mode-icon {
       font-size: 24px;
       margin-bottom: 6px;
@@ -204,6 +214,7 @@
     .diff-mid { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
     .diff-hard { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
     .diff-pro { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+    .diff-legend { background: rgba(168, 85, 247, 0.25); color: #e9d5ff; }
 
     .timer-bar {
       height: 7px;
@@ -236,7 +247,7 @@
     }
 
     .q-text {
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 800;
       line-height: 1.55;
       margin: 6px 0;
@@ -318,6 +329,11 @@
 
     .btn-primary {
       background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #fff;
+    }
+
+    .btn-legend {
+      background: linear-gradient(135deg, #9333ea, #db2777);
       color: #fff;
     }
 
@@ -406,8 +422,8 @@
         <span class="stat-lbl">عملات 🪙</span>
       </div>
       <div class="stat-box">
-        <span class="stat-val" id="streakVal">1 🔥</span>
-        <span class="stat-lbl">سلسلة الأيام</span>
+        <span class="stat-val" id="winStreakVal">0 ⚡</span>
+        <span class="stat-lbl">تتابع صحيح</span>
       </div>
       <div class="stat-box">
         <span class="stat-val" id="levelVal">1</span>
@@ -418,7 +434,7 @@
     <div class="rank-banner">
       <div>
         <div class="rank-title" id="rankTitle">الرتبة: مبتدئ ذكي 🌱</div>
-        <div class="rank-sub" id="rankSub">الصعوبة تزيد تدريجيًا بعد المستوى 3</div>
+        <div class="rank-sub" id="rankSub">كلما زاد مستواك ظهرت ألغاز أصعب ووقت أقل</div>
       </div>
       <div class="hearts" id="heartsDisplay">❤️❤️❤️</div>
     </div>
@@ -429,9 +445,18 @@
           <div>
             <span class="mode-icon">⚡</span>
             <div class="mode-name">التحدي اليومي المتدرج</div>
-            <div class="mode-desc">مراحل متصاعدة، صعوبة تزيد سيكا سيكا، ومكافآت أكبر</div>
+            <div class="mode-desc">مراحل متصاعدة، صعوبة تزيد تدريجيًا، ومكافآت أكبر</div>
           </div>
           <span class="btn btn-primary" style="flex:0; min-width:auto;">ابدأ</span>
+        </div>
+
+        <div class="mode-card hardcore" onclick="startMode('hardcore')">
+          <div>
+            <span class="mode-icon">👑</span>
+            <div class="mode-name">وضع العباقرة (صعب جدًا)</div>
+            <div class="mode-desc">ألغاز مركبة، متسلسلات صعبة، وقت أسرع، ومكافأة ضخمة</div>
+          </div>
+          <span class="btn btn-legend" style="flex:0; min-width:auto;">تحدّى</span>
         </div>
 
         <div class="mode-card" onclick="startMode('math')">
@@ -443,7 +468,7 @@
         <div class="mode-card" onclick="startMode('logic')">
           <span class="mode-icon">🧩</span>
           <div class="mode-name">ألغاز ذكاء</div>
-          <div class="mode-desc">30 لغز منطقي بدون تكرار</div>
+          <div class="mode-desc">ألغاز منطقية من السهل للأسطوري</div>
         </div>
 
         <div class="mode-card" onclick="startMode('words')">
@@ -506,9 +531,10 @@
   </div>
 
   <script>
-    const state = JSON.parse(localStorage.getItem('daily_mind_state_v2') || 'null') || {
+    const state = JSON.parse(localStorage.getItem('daily_mind_state_v3') || 'null') || {
       coins: 100,
       streak: 1,
+      winStreak: 0,
       level: 1,
       hearts: 3,
       questionsPlayed: 0,
@@ -528,21 +554,29 @@
       { id: 3, diff: 1, q: "له أسنان ولا يعض، ما هو؟", opts: ["المشط", "المنشار", "المفتاح", "المقص"], ans: "المشط", hint: "تستخدمه لتسريح الشعر." },
       { id: 4, diff: 1, q: "ما الشهر الذي إذا حذفت أول حرف يصبح اسم فاكهة؟", opts: ["تموز", "مارس", "أبريل", "يونيو"], ans: "تموز", hint: "احذف حرف التاء الأول." },
       { id: 5, diff: 1, q: "ما هو الشيء الذي يسير بلا رجلين ويدخل الأذنين؟", opts: ["الصوت", "الهواء", "الضوء", "الظل"], ans: "الصوت", hint: "تسمعه ولا تراه." },
+
       { id: 6, diff: 2, q: "أب لديه 5 أولاد، نصفهم ذكور، فكم عدد البنات؟", opts: ["صفر (لا يوجد بنات)", "2 بنات", "3 بنات", "5 بنات"], ans: "صفر (لا يوجد بنات)", hint: "اقرأ صياغة السؤال بدقة: نصف الأولاد ذكور." },
       { id: 7, diff: 2, q: "ما الشيء الذي يمشي على أربع في الصباح وعلى اثنتين ظهرًا وعلى ثلاث مساءً؟", opts: ["الإنسان", "الأسد", "الروبوت", "الحصان"], ans: "الإنسان", hint: "لغز شهير يرمز لمراحل العمر." },
       { id: 8, diff: 2, q: "أيهم أثقل: كيلو حديد أم كيلو قطن؟", opts: ["متساويان", "كيلو الحديد", "كيلو القطن", "حسب المكان"], ans: "متساويان", hint: "كلاهما يزن كيلو واحد." },
       { id: 9, diff: 2, q: "ما هو الشيء الذي يوجد في وسط باريس؟", opts: ["حرف الراء", "برج إيفل", "نهر السين", "ساحة كبيرة"], ans: "حرف الراء", hint: "انظر إلى حروف كلمة (باريس)." },
       { id: 10, diff: 2, q: "غرفة مربعة في كل ركن قطة، وأمام كل قطة 3 قطط، فكم عدد القطط؟", opts: ["4 قطط", "16 قطة", "12 قطة", "8 قطط"], ans: "4 قطط", hint: "كل قطة ترى الثلاث قطط الأخريات." },
+
       { id: 11, diff: 3, q: "إذا كان اليوم الثلاثاء، فبعد 10 أيام سيكون يوم؟", opts: ["الجمعة", "السبت", "الخميس", "الأحد"], ans: "الجمعة", hint: "بعد 7 أيام يعود الثلاثاء، ثم زد 3 أيام." },
       { id: 12, diff: 3, q: "ما الرقم الذي إذا ضربته في نفسه ثم أضفت إليه 10 يساوي 35؟", opts: ["5", "6", "4", "7"], ans: "5", hint: "5 × 5 = 25." },
       { id: 13, diff: 3, q: "ساعة تتأخر 10 دقائق كل ساعة، كم تتأخر في 6 ساعات؟", opts: ["60 دقيقة (ساعة)", "30 دقيقة", "40 دقيقة", "50 دقيقة"], ans: "60 دقيقة (ساعة)", hint: "اضرب 10 دقائق في 6 ساعات." },
       { id: 14, diff: 3, q: "عمر أب 36 سنة وعمر ابنه 12 سنة، بعد كم سنة يصبح عمر الأب ضعف عمر ابنه؟", opts: ["12 سنة", "6 سنوات", "18 سنة", "10 سنوات"], ans: "12 سنة", hint: "سيصبح الأب 48 والابن 24." },
       { id: 15, diff: 3, q: "ما العدد الذي يقبل القسمة على 2 و 3 و 5 معًا؟", opts: ["30", "20", "25", "15"], ans: "30", hint: "ابحث عن أصغر مضاعف مشترك للأعداد الثلاثة." },
-      { id: 16, diff: 4, q: "ثلاثة أشخاص ينهون عملًا في 6 أيام، فكم يومًا يحتاج 6 أشخاص بنفس السرعة؟", opts: ["3 أيام", "12 يومًا", "6 أيام", "2 يوم"], ans: "3 أيام", hint: "زيادة عدد الأشخاص للنصف تقلل الزمن للنصف." },
+
+      { id: 16, diff: 4, q: "ثلاثة أشخاص ينهون عملًا في 6 أيام، فكم يومًا يحتاج 6 أشخاص بنفس السرعة؟", opts: ["3 أيام", "12 يومًا", "6 أيام", "2 يوم"], ans: "3 أيام", hint: "زيادة عدد الأشخاص للضعف تقلل الزمن للنصف." },
       { id: 17, diff: 4, q: "قطار طوله 100 متر يمر عبر نفق طوله 100 متر بسرعة 20 م/ث، كم ثانية يستغرق لعبوره كاملًا؟", opts: ["10 ثوانٍ", "5 ثوانٍ", "15 ثانية", "20 ثانية"], ans: "10 ثوانٍ", hint: "المسافة الكلية لعبوره كاملًا هي 200 متر." },
       { id: 18, diff: 4, q: "إذا كان 2 عامل يبنون حائطًا في 4 ساعات، فكم ساعة يحتاج 4 عمال لبناء نفس الحائط؟", opts: ["ساعتان", "8 ساعات", "4 ساعات", "ساعة واحدة"], ans: "ساعتان", hint: "كلما زاد العمال بنفس الكفاءة قل الوقت." },
       { id: 19, diff: 4, q: "ما العدد التالي في المتسلسلة: 2 ، 6 ، 12 ، 20 ، 30 ، ؟", opts: ["42", "36", "40", "44"], ans: "42", hint: "الفرق يزيد بمقدار 2 في كل خطوة (+4، +6، +8، +10، +12)." },
-      { id: 20, diff: 4, q: "معك 3 صناديق: الأول به تفاح، الثاني برتقال، الثالث مختلط، وكل بطاقة خاطئة. سحبت من المختلط فوجدت تفاحًا، ما بداخله؟", opts: ["تفاح فقط", "برتقال فقط", "مختلط", "لا يمكن المعرفة"], ans: "تفاح فقط", hint: "بطاقة المختلط خاطئة، إذن لا يحتوي على النوعين." }
+      { id: 20, diff: 4, q: "معك 3 صناديق: الأول به تفاح، الثاني برتقال، الثالث مختلط، وكل بطاقة خاطئة. سحبت من المختلط فوجدت تفاحًا، ما بداخله؟", opts: ["تفاح فقط", "برتقال فقط", "مختلط", "لا يمكن المعرفة"], ans: "تفاح فقط", hint: "بطاقة المختلط خاطئة، إذن لا يحتوي على النوعين." },
+
+      { id: 21, diff: 5, q: "بكتيريا تتضاعف كل دقيقة، وضعت في كوب فامتلأ في 60 دقيقة. في أي دقيقة كان الكوب نصف ممتلئ؟", opts: ["الدقيقة 59", "الدقيقة 30", "الدقيقة 50", "الدقيقة 45"], ans: "الدقيقة 59", hint: "لأنها تتضاعف كل دقيقة، ففي الدقيقة السابقة كانت النصف." },
+      { id: 22, diff: 5, q: "لديك 9 كرات متطابقة في الشكل، واحدة فقط أثقل قليلًا. ما أقل عدد من الوزنات بميزان كفتين لضمان معرفتها؟", opts: ["وزنتان", "3 وزنات", "وزنة واحدة", "4 وزنات"], ans: "وزنتان", hint: "قسّم الكرات إلى 3 مجموعات من 3 كرات." },
+      { id: 23, diff: 5, q: "ما العدد المفقود: 1 ، 1 ، 2 ، 3 ، 5 ، 8 ، ؟", opts: ["13", "11", "12", "15"], ans: "13", hint: "كل رقم يساوي مجموع الرقمين السابقين له (5 + 8)." },
+      { id: 24, diff: 5, q: "رجل يشتري حصانًا بـ 60 ويبيعه بـ 70، ثم يشتريه بـ 80 ويبيعه بـ 90. كم إجمالي ربحه؟", opts: ["20", "10", "30", "0"], ans: "20", hint: "ربح 10 في العملية الأولى و10 في العملية الثانية." }
     ];
 
     const WORD_PUZZLES = [
@@ -553,28 +587,34 @@
       { diff: 3, q: "ما الكلمة التي تعني (الذكاء وسرعة الفهم)؟", opts: ["الفطنة", "الفتور", "الجمود", "التردد"], ans: "الفطنة", hint: "صفة ترتبط بحسن التصرف وسرعة الإدراك." },
       { diff: 3, q: "أكمل العبارة: (خير الكلام ما قل و...)", opts: ["دل", "طال", "كثر", "صعب"], ans: "دل", hint: "الاختصار المفيد." },
       { diff: 4, q: "ما الكلمة المختلفة من حيث الجذر أو الفئة؟", opts: ["أسد", "نمر", "فهد", "صقر"], ans: "صقر", hint: "الباقي من السنوريات المفترسة على الأرض." },
-      { diff: 4, q: "أكمل العبارة: (اطلبوا العلم من المهد إلى ...)", opts: ["اللحد", "البيت", "المدرسة", "النهاية"], ans: "اللحد", hint: "العلم رحلة تستمر مدى الحياة." }
+      { diff: 4, q: "أكمل العبارة: (اطلبوا العلم من المهد إلى ...)", opts: ["اللحد", "البيت", "المدرسة", "النهاية"], ans: "اللحد", hint: "العلم رحلة تستمر مدى الحياة." },
+      { diff: 5, q: "ما الكلمة التي تعني (الغنى بعد الفقر أو الكفاية)؟", opts: ["اليسار", "اليسر", "الأسى", "الظن"], ans: "اليسر", hint: "تأتي بمعنى السعة والغنى." }
     ];
 
     function getDiffInfo() {
+      if (currentMode === 'hardcore') {
+        return { tier: 5, label: "أسطوري 👑", cls: "diff-legend", time: 18, reward: 80 };
+      }
       const lvl = state.level;
-      if (lvl <= 3) return { tier: 1, label: "سهل - مبتدئ", cls: "diff-easy", time: 30, reward: 20 };
-      if (lvl <= 8) return { tier: 2, label: "متوسط خفيف", cls: "diff-mid", time: 26, reward: 30 };
-      if (lvl <= 15) return { tier: 3, label: "متقدم ⚡", cls: "diff-hard", time: 22, reward: 45 };
-      return { tier: 4, label: "محترف 🔥", cls: "diff-pro", time: 19, reward: 65 };
+      if (lvl <= 2) return { tier: 1, label: "سهل - مبتدئ", cls: "diff-easy", time: 28, reward: 20 };
+      if (lvl <= 5) return { tier: 2, label: "متوسط خفيف", cls: "diff-mid", time: 24, reward: 30 };
+      if (lvl <= 9) return { tier: 3, label: "متقدم ⚡", cls: "diff-hard", time: 21, reward: 45 };
+      if (lvl <= 14) return { tier: 4, label: "محترف 🔥", cls: "diff-pro", time: 18, reward: 65 };
+      return { tier: 5, label: "أسطوري 👑", cls: "diff-legend", time: 16, reward: 85 };
     }
 
     function getRankName(lvl) {
-      if (lvl <= 3) return "الرتبة: مبتدئ ذكي 🌱";
-      if (lvl <= 8) return "الرتبة: محلل نشط 🧠";
-      if (lvl <= 15) return "الرتبة: عبقري التحدي ⚡";
+      if (lvl <= 2) return "الرتبة: مبتدئ ذكي 🌱";
+      if (lvl <= 5) return "الرتبة: محلل نشط 🧠";
+      if (lvl <= 9) return "الرتبة: عبقري التحدي ⚡";
+      if (lvl <= 14) return "الرتبة: صائد الألغاز 🔥";
       return "الرتبة: أسطورة العقل 👑";
     }
 
     function saveAndRenderStats() {
-      localStorage.setItem('daily_mind_state_v2', JSON.stringify(state));
+      localStorage.setItem('daily_mind_state_v3', JSON.stringify(state));
       document.getElementById('coinsVal').textContent = state.coins;
-      document.getElementById('streakVal').textContent = state.streak + " 🔥";
+      document.getElementById('winStreakVal').textContent = state.winStreak + " ⚡";
       document.getElementById('levelVal').textContent = state.level;
       document.getElementById('rankTitle').textContent = getRankName(state.level);
       document.getElementById('heartsDisplay').textContent = "❤️".repeat(Math.max(0, state.hearts)) + "🖤".repeat(Math.max(0, 3 - state.hearts));
@@ -631,22 +671,35 @@
           hint: `مقدار الزيادة يزداد تدريجيًا في كل خطوة.`
         };
       }
-      const x = Math.floor(Math.random() * 9) + 4;
-      const mult = Math.floor(Math.random() * 4) + 2;
-      const bonus = Math.floor(Math.random() * 10) + 5;
-      const total = (x * mult) + bonus;
+      if (tier === 4) {
+        const x = Math.floor(Math.random() * 9) + 4;
+        const mult = Math.floor(Math.random() * 4) + 2;
+        const bonus = Math.floor(Math.random() * 10) + 5;
+        const total = (x * mult) + bonus;
+        return {
+          cat: "معادلة بمجهول",
+          q: `إذا كان (${mult} × س) + ${bonus} = ${total} ، فما قيمة س؟`,
+          ans: String(x),
+          opts: shuffle([String(x), String(x + 1), String(Math.max(1, x - 1)), String(x + 3)]),
+          hint: `اطرح ${bonus} من ${total} ثم اقسم الناتج على ${mult}.`
+        };
+      }
+      const base = Math.floor(Math.random() * 6) + 3;
+      const sq = base * base;
+      const diffVal = Math.floor(Math.random() * 9) + 4;
+      const ans = sq - diffVal;
       return {
-        cat: "معادلة بمجهول",
-        q: `إذا كان (${mult} × س) + ${bonus} = ${total} ، فما قيمة س؟`,
-        ans: String(x),
-        opts: shuffle([String(x), String(x + 1), String(Math.max(1, x - 1)), String(x + 3)]),
-        hint: `اطرح ${bonus} من ${total} ثم اقسم الناتج على ${mult}.`
+        cat: "تحدي حسابي مركب",
+        q: `مربع العدد (${base}) مطروحًا منه (${diffVal}) يساوي كم؟`,
+        ans: String(ans),
+        opts: shuffle([String(ans), String(sq + diffVal), String(ans + 6), String(Math.max(1, ans - 5))]),
+        hint: `احسب أولًا ${base} × ${base} = ${sq} ثم اطرح ${diffVal}.`
       };
     }
 
     function generateMemoryQuestion(tier) {
       const pool = ["⭐", "🌙", "🔥", "💎", "🎯", "🚀", "🍀", "⚡"];
-      const count = tier === 1 ? 3 : tier === 2 ? 4 : tier === 3 ? 5 : 6;
+      const count = tier === 1 ? 3 : tier === 2 ? 4 : tier === 3 ? 5 : tier === 4 ? 6 : 7;
       const seq = shuffle(pool).slice(0, count);
       const targetIdx = Math.floor(Math.random() * seq.length);
       const ans = seq[targetIdx];
@@ -657,7 +710,7 @@
         cat: "ذاكرة وتركيز",
         q: `احفظ الرموز: ${seq.join("  ")}`,
         afterHideQ: `ما الرمز الذي كان في الترتيب رقم (${targetIdx + 1})؟`,
-        hideAfterMs: tier <= 2 ? 2600 : 2200,
+        hideAfterMs: tier <= 2 ? 2500 : tier <= 4 ? 2000 : 1700,
         ans,
         opts,
         hint: `الرمز المطلوب هو رقم ${targetIdx + 1} من اليمين إلى اليسار.`
@@ -665,9 +718,10 @@
     }
 
     function pickLogicOrWord(list, tier) {
-      const matching = list.filter(item => item.diff <= tier && !state.usedLogicIds.includes(item.q));
+      const matching = list.filter(item => item.diff === tier && !state.usedLogicIds.includes(item.q));
+      const lowerOrEqual = list.filter(item => item.diff <= tier && !state.usedLogicIds.includes(item.q));
       const fallback = list.filter(item => !state.usedLogicIds.includes(item.q));
-      const pool = matching.length ? matching : (fallback.length ? fallback : list);
+      const pool = matching.length ? matching : (lowerOrEqual.length ? lowerOrEqual : (fallback.length ? fallback : list));
       const chosen = pool[Math.floor(Math.random() * pool.length)];
       state.usedLogicIds.push(chosen.q);
       if (state.usedLogicIds.length > 25) state.usedLogicIds.shift();
@@ -687,6 +741,7 @@
       document.getElementById('gameScreen').classList.add('active');
       const names = {
         daily: "التحدي اليومي المتدرج",
+        hardcore: "وضع العباقرة 👑",
         math: "حساب سريع",
         logic: "ألغاز ذكاء",
         words: "كلمات واختلافات",
@@ -720,6 +775,9 @@
       if (currentMode === 'daily') {
         const types = ['math', 'logic', 'words', 'memory'];
         chosenType = types[state.questionsPlayed % types.length];
+      } else if (currentMode === 'hardcore') {
+        const hardTypes = ['logic', 'math', 'memory', 'words'];
+        chosenType = hardTypes[state.questionsPlayed % hardTypes.length];
       }
 
       if (chosenType === 'math') currentQuestion = generateMathQuestion(diff.tier);
@@ -776,11 +834,16 @@
 
       if (chosen === currentQuestion.ans) {
         btnEl.classList.add('correct');
-        state.coins += diff.reward;
+        state.winStreak += 1;
+        const streakBonus = state.winStreak >= 3 ? 10 : 0;
+        const totalEarned = diff.reward + streakBonus;
+        state.coins += totalEarned;
         if (state.questionsPlayed % 3 === 0) state.level += 1;
-        showFeedback(true, `إجابة صحيحة! ربحت +${diff.reward} عملة 🎉`);
+        const bonusText = streakBonus ? ` (شامل +${streakBonus} بونص تتابع)` : "";
+        showFeedback(true, `إجابة صحيحة! ربحت +${totalEarned} عملة${bonusText} 🎉`);
       } else {
         btnEl.classList.add('wrong');
+        state.winStreak = 0;
         allBtns.forEach(b => {
           if (b.textContent === currentQuestion.ans) b.classList.add('correct');
         });
@@ -796,6 +859,7 @@
 
     function handleWrong(msg) {
       answered = true;
+      state.winStreak = 0;
       document.getElementById('nextBtn').disabled = false;
       state.hearts = Math.max(0, state.hearts - 1);
       showFeedback(false, msg);
@@ -854,4 +918,4 @@
     saveAndRenderStats();
   </script>
 </body>
-          </html>
+  </html>
