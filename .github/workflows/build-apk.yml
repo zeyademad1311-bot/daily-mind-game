@@ -19,9 +19,19 @@ jobs:
           mkdir -p www
           cp index.html www/index.html
           npm init -y
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor-community/admob@6
           npx cap init "Daily Mind" "com.zeyad.dailymind" --web-dir=www
           npx cap add android
+          node -e '
+            const fs = require("fs");
+            const manifestPath = "android/app/src/main/AndroidManifest.xml";
+            let xml = fs.readFileSync(manifestPath, "utf8");
+            const metaTag = `<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-6454585886012851~8922948991"/>`;
+            if (!xml.includes("com.google.android.gms.ads.APPLICATION_ID")) {
+              xml = xml.replace("</application>", `  ${metaTag}\n</application>`);
+              fs.writeFileSync(manifestPath, xml, "utf8");
+            }
+          '
           npx cap copy android
       - run: |
           cd android
